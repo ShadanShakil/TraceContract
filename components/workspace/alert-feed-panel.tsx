@@ -37,7 +37,7 @@ interface AlertCardItemProps {
   onAlertUpdated: (updated: ScopeAlert) => void;
 }
 
-function ScopeAlertCard({
+export function ScopeAlertCard({
   alert,
   hourlyRate,
   onAlertUpdated,
@@ -471,8 +471,8 @@ export function AlertFeedPanel({
               No messages in this view
             </p>
             <p className="mt-1 max-w-xs text-xs text-slate-500">
-              Try sending a simulated client message in the right-hand Chat
-              Simulator to watch TraceContract analyze it live.
+              Try sending a simulated client message in the Chat Simulator tab
+              to watch TraceContract analyze it live.
             </p>
           </CardContent>
         </Card>

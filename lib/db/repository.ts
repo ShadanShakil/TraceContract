@@ -645,3 +645,56 @@ export async function getDashboardOverview(): Promise<{
     recentAlerts,
   };
 }
+
+export interface AlertWithProject extends ScopeAlert {
+  project_name: string;
+  client_name: string;
+  hourly_rate: number;
+}
+
+export async function listAllAlertsWithProject(): Promise<AlertWithProject[]> {
+  let projects: Project[] = [];
+  let alerts: ScopeAlert[] = [];
+
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    const [{ data: pRows, error: pErr }, { data: aRows, error: aErr }] =
+      await Promise.all([
+        supabase.from("projects").select("*"),
+        supabase
+          .from("scope_alerts")
+          .select("*")
+          .order("created_at", { ascending: false }),
+      ]);
+
+    if (pErr) throw new Error(`Supabase listAllAlerts projects failed: ${pErr.message}`);
+    if (aErr) throw new Error(`Supabase listAllAlerts failed: ${aErr.message}`);
+
+    projects = (pRows ?? []).map((r) => normalizeProject(r as Record<string, unknown>));
+    alerts = (aRows ?? []).map((r) => normalizeAlert(r as Record<string, unknown>));
+  } else {
+    const snapshot = getLocalSnapshot();
+    projects = snapshot.projects;
+    alerts = [...snapshot.scope_alerts].sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }
+
+  const projectMap = new Map(projects.map((p) => [p.id, p]));
+  return alerts.map((alert) => {
+    const proj = projectMap.get(alert.project_id);
+    return {
+      ...alert,
+      project_name: proj?.name ?? "Unknown Project",
+      client_name: proj?.client_name ?? "Client",
+      hourly_rate: proj?.hourly_rate ?? 60,
+    };
+  });
+}
+
+export async function listProjectsWithDetails(): Promise<ProjectWithDetails[]> {
+  const projects = await listProjects();
+  const detailed = await Promise.all(projects.map((p) => getProjectById(p.id)));
+  return detailed.filter((p): p is ProjectWithDetails => p !== null);
+}

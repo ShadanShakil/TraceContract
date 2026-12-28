@@ -125,7 +125,7 @@ export function ChatSimulatorPanel({
     : `#${project.client_name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
   return (
-    <Card className="flex flex-col overflow-hidden lg:sticky lg:top-20 lg:max-h-[calc(100vh-6.5rem)]">
+    <Card className="flex flex-col overflow-hidden lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)]">
       {/* Simulator Header */}
       <CardHeader className="border-b border-slate-100 bg-slate-900 text-white p-4">
         <div className="flex items-center justify-between">

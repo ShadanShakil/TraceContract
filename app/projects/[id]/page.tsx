@@ -1,16 +1,16 @@
 import { notFound } from "next/navigation";
-import { WorkspaceClient } from "@/components/workspace/workspace-client";
+import { ProjectAlertsView } from "@/components/workspace/project-alerts-view";
 import { getProjectById } from "@/lib/db/repository";
 
 export const dynamic = "force-dynamic";
 
-interface ProjectWorkspacePageProps {
+interface ProjectAlertsPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function ProjectWorkspacePage({
+export default async function ProjectAlertsPage({
   params,
-}: ProjectWorkspacePageProps) {
+}: ProjectAlertsPageProps) {
   const { id } = await params;
   const project = await getProjectById(id);
 
@@ -18,5 +18,10 @@ export default async function ProjectWorkspacePage({
     notFound();
   }
 
-  return <WorkspaceClient initialProject={project} />;
+  return (
+    <ProjectAlertsView
+      initialAlerts={project.scope_alerts}
+      hourlyRate={project.hourly_rate}
+    />
+  );
 }
